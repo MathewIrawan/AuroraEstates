@@ -923,8 +923,8 @@
     let activePropertyPrice = 0;
     let isLiveSupabase = false;
 
-    const STORAGE_KEY_URL = 'aurora_supabase_url';
-    const STORAGE_KEY_KEY = 'aurora_supabase_key';
+    const DEFAULT_SUPABASE_URL = "https://fpcgcfujujxidepctldg.supabase.co";
+    const DEFAULT_SUPABASE_KEY = "sb_publishable_6FlF6_CUTd547L8P_zxDsNQ_XunUy2kt";
 
     // DOM References
     const propertiesGrid = document.getElementById('properties-grid');
@@ -995,8 +995,8 @@
 
     // Load data from Supabase or fallback to Demo
     async function loadData(overrideUrl = null, overrideKey = null) {
-      const url = overrideUrl || localStorage.getItem(STORAGE_KEY_URL);
-      const key = overrideKey || localStorage.getItem(STORAGE_KEY_KEY);
+      const url = (overrideUrl || localStorage.getItem(STORAGE_KEY_URL) || DEFAULT_SUPABASE_URL).trim();
+      const key = (overrideKey || localStorage.getItem(STORAGE_KEY_KEY) || DEFAULT_SUPABASE_KEY).trim();
 
       propertiesGrid.innerHTML = '';
       loadingState.classList.remove('hidden');
