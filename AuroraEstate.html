@@ -1,0 +1,1408 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aurora Estates | Curated International Residences</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Playfair Display & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Supabase JS Client v2 (UMD) -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            espresso: '#1A1816',
+            charcoal: '#2A2724',
+            bronze: '#B08D57',
+            'bronze-dark': '#967645',
+            alabaster: '#F7F5F2',
+            stonewarm: '#EAE6DF',
+            mutedtext: '#6E6861',
+          },
+          fontFamily: {
+            serif: ['"Playfair Display"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #f7f5f2;
+      color: #1a1816;
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Subtle scrollbar for modal */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f7f5f2;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #c9c2b8;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #b08d57;
+    }
+
+    /* Modal backdrop fade */
+    .modal-backdrop {
+      background-color: rgba(26, 24, 22, 0.72);
+      backdrop-filter: blur(4px);
+    }
+
+    /* Smooth image zoom on card hover */
+    .property-card:hover .property-image {
+      transform: scale(1.04);
+    }
+    .property-image {
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Custom select chevron */
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236E6861' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 0.75rem center;
+      background-size: 1rem;
+      appearance: none;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-bronze/20 selection:text-espresso">
+
+  <!-- ====================================================================== -->
+  <!-- STICKY NAVIGATION BAR                                                  -->
+  <!-- ====================================================================== -->
+  <header class="sticky top-0 z-40 w-full border-b border-stonewarm bg-white/95 backdrop-blur-md">
+    <div class="mx-auto flex max-w-7xl items-center justify-between px-4 py-4 sm:px-6 lg:px-8">
+      <!-- Brand Logo -->
+      <a href="#top" class="flex items-center gap-3 group">
+        <div class="flex h-9 w-9 items-center justify-center rounded-sm bg-espresso text-bronze transition-colors group-hover:bg-bronze group-hover:text-white">
+          <span class="font-serif text-lg font-semibold tracking-wider">A</span>
+        </div>
+        <div class="flex flex-col leading-none">
+          <span class="font-serif text-lg font-semibold tracking-[0.14em] text-espresso">AURORA</span>
+          <span class="text-[10px] font-medium uppercase tracking-[0.26em] text-mutedtext">Estates</span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation Links -->
+      <nav class="hidden items-center gap-8 md:flex">
+        <a href="#properties" class="text-sm font-medium text-espresso/80 transition hover:text-bronze">Properties</a>
+        <a href="#locations" class="text-sm font-medium text-espresso/80 transition hover:text-bronze">Locations</a>
+        <a href="#advisory" class="text-sm font-medium text-espresso/80 transition hover:text-bronze">Why Us</a>
+        <a href="#contact" class="text-sm font-medium text-espresso/80 transition hover:text-bronze">Contact</a>
+      </nav>
+
+      <!-- Right Controls: Supabase Status & Connect Button -->
+      <div class="flex items-center gap-3">
+        <button
+          id="open-supabase-btn"
+          type="button"
+          class="flex items-center gap-2 rounded-sm border border-stonewarm bg-alabaster px-3 py-2 text-xs font-medium text-espresso transition hover:border-bronze hover:bg-white sm:px-4"
+        >
+          <span id="db-status-dot" class="h-2 w-2 rounded-full bg-bronze"></span>
+          <span id="db-status-label" class="hidden sm:inline">Demo Data</span>
+          <i data-lucide="database" class="h-3.5 w-3.5 text-mutedtext"></i>
+        </button>
+
+        <a
+          href="#contact"
+          class="hidden rounded-sm bg-espresso px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-bronze sm:inline-block"
+        >
+          Private Inquiry
+        </a>
+
+        <!-- Mobile Menu Toggle -->
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          class="inline-flex items-center justify-center rounded-sm border border-stonewarm p-2 text-espresso md:hidden"
+          aria-label="Toggle Menu"
+        >
+          <i data-lucide="menu" class="h-5 w-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Navigation Drawer -->
+    <div id="mobile-menu" class="hidden border-t border-stonewarm bg-white px-4 py-4 md:hidden">
+      <div class="flex flex-col space-y-3">
+        <a href="#properties" class="mobile-nav-link text-sm font-medium text-espresso py-1">Properties</a>
+        <a href="#locations" class="mobile-nav-link text-sm font-medium text-espresso py-1">Locations</a>
+        <a href="#advisory" class="mobile-nav-link text-sm font-medium text-espresso py-1">Why Us</a>
+        <a href="#contact" class="mobile-nav-link text-sm font-medium text-espresso py-1">Contact</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- ====================================================================== -->
+  <!-- HERO SECTION WITH INTEGRATED SEARCH & FILTER BAR                       -->
+  <!-- ====================================================================== -->
+  <section id="top" class="relative w-full overflow-hidden bg-espresso">
+    <!-- Full-bleed Architectural Backdrop -->
+    <div class="absolute inset-0">
+      <img
+        src="https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=2000&q=85"
+        alt="Luxury Architectural Villa"
+        class="h-full w-full object-cover opacity-55"
+        onerror="this.src='https://placehold.co/1920x900/1A1816/B08D57?text=Aurora+Estates'"
+      />
+      <div class="absolute inset-0 bg-gradient-to-t from-espresso via-espresso/50 to-espresso/30"></div>
+    </div>
+
+    <div class="relative mx-auto flex max-w-7xl flex-col justify-end px-4 pt-24 pb-14 sm:px-6 sm:pt-32 sm:pb-20 lg:px-8">
+      <div class="max-w-2xl">
+        <p class="mb-4 text-xs font-semibold uppercase tracking-[0.28em] text-bronze">
+          International Private Brokerage
+        </p>
+        <h1 class="font-serif text-4xl font-normal leading-tight text-white sm:text-5xl lg:text-6xl">
+          Curated International Residences
+        </h1>
+        <p class="mt-5 max-w-xl text-base leading-relaxed text-white/80 sm:text-lg">
+          Exceptional homes and investment portfolios across Europe, the Mediterranean, and the Middle East—represented with discretion and verified directly at source.
+        </p>
+      </div>
+
+      <!-- Integrated Search & Filter Bar -->
+      <div class="mt-10 rounded-sm border border-white/15 bg-white p-4 shadow-2xl sm:p-5">
+        <form id="filter-form" class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-12">
+          <!-- Keyword / City Search -->
+          <div class="lg:col-span-4">
+            <label for="search-input" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-mutedtext">
+              Search Keyword or City
+            </label>
+            <div class="relative">
+              <i data-lucide="search" class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-mutedtext"></i>
+              <input
+                id="search-input"
+                type="text"
+                placeholder="e.g. Penthouse, Dubai, Alanya..."
+                class="w-full rounded-sm border border-stonewarm bg-alabaster py-2.5 pl-9 pr-3 text-sm text-espresso placeholder:text-mutedtext/70 focus:border-bronze focus:bg-white focus:outline-none"
+              />
+            </div>
+          </div>
+
+          <!-- Country Filter -->
+          <div class="lg:col-span-3">
+            <label for="country-filter" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-mutedtext">
+              Country
+            </label>
+            <select
+              id="country-filter"
+              class="w-full rounded-sm border border-stonewarm bg-alabaster py-2.5 pl-3 pr-9 text-sm text-espresso focus:border-bronze focus:bg-white focus:outline-none"
+            >
+              <option value="ALL">All Countries</option>
+            </select>
+          </div>
+
+          <!-- Price Range Filter -->
+          <div class="lg:col-span-2">
+            <label for="price-filter" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-mutedtext">
+              Price Range
+            </label>
+            <select
+              id="price-filter"
+              class="w-full rounded-sm border border-stonewarm bg-alabaster py-2.5 pl-3 pr-9 text-sm text-espresso focus:border-bronze focus:bg-white focus:outline-none"
+            >
+              <option value="ALL">Any Price</option>
+              <option value="0-250000">Under $250K</option>
+              <option value="250000-600000">$250K – $600K</option>
+              <option value="600000-1200000">$600K – $1.2M</option>
+              <option value="1200000-999999999">$1.2M+</option>
+            </select>
+          </div>
+
+          <!-- Sort By -->
+          <div class="lg:col-span-2">
+            <label for="sort-filter" class="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-mutedtext">
+              Sort By
+            </label>
+            <select
+              id="sort-filter"
+              class="w-full rounded-sm border border-stonewarm bg-alabaster py-2.5 pl-3 pr-9 text-sm text-espresso focus:border-bronze focus:bg-white focus:outline-none"
+            >
+              <option value="featured">Featured</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="area-desc">Area: Largest First</option>
+            </select>
+          </div>
+
+          <!-- Submit / Reset -->
+          <div class="flex items-end lg:col-span-1">
+            <button
+              id="apply-filter-btn"
+              type="submit"
+              class="flex w-full items-center justify-center rounded-sm bg-espresso px-4 py-2.5 text-sm font-medium text-white transition hover:bg-bronze"
+            >
+              Filter
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- KEY METRICS BAR                                                        -->
+  <!-- ====================================================================== -->
+  <section class="border-b border-stonewarm bg-white">
+    <div class="mx-auto grid max-w-7xl grid-cols-2 divide-x divide-y divide-stonewarm sm:grid-cols-4 sm:divide-y-0">
+      <div class="px-6 py-6 text-center sm:py-8">
+        <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-mutedtext">Total Listings</p>
+        <p id="metric-listings" class="mt-2 font-serif text-3xl text-espresso tabular-nums">—</p>
+      </div>
+      <div class="px-6 py-6 text-center sm:py-8">
+        <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-mutedtext">Countries</p>
+        <p id="metric-countries" class="mt-2 font-serif text-3xl text-espresso tabular-nums">—</p>
+      </div>
+      <div class="px-6 py-6 text-center sm:py-8">
+        <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-mutedtext">Average Price</p>
+        <p id="metric-avg-price" class="mt-2 font-serif text-3xl text-espresso tabular-nums">—</p>
+      </div>
+      <div class="px-6 py-6 text-center sm:py-8">
+        <p class="text-[11px] font-semibold uppercase tracking-[0.2em] text-mutedtext">Portfolio Value</p>
+        <p id="metric-total-value" class="mt-2 font-serif text-3xl text-espresso tabular-nums">—</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- PROPERTIES GRID SECTION                                                -->
+  <!-- ====================================================================== -->
+  <section id="properties" class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+    <div class="flex flex-col justify-between gap-4 border-b border-stonewarm pb-6 sm:flex-row sm:items-end">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-[0.22em] text-bronze">The Collection</p>
+        <h2 class="mt-2 font-serif text-3xl text-espresso sm:text-4xl">Featured Residences</h2>
+      </div>
+      <div class="flex items-center gap-4">
+        <p id="results-count" class="text-sm text-mutedtext tabular-nums">Showing 0 residences</p>
+        <button
+          id="reset-filters-btn"
+          type="button"
+          class="hidden text-xs font-semibold uppercase tracking-wider text-bronze underline underline-offset-4 hover:text-espresso"
+        >
+          Reset Filters
+        </button>
+      </div>
+    </div>
+
+    <!-- Active Loading Skeleton / State -->
+    <div id="loading-state" class="hidden py-20 text-center">
+      <div class="mx-auto h-8 w-8 animate-spin rounded-full border-2 border-stonewarm border-t-bronze"></div>
+      <p class="mt-4 text-sm text-mutedtext">Fetching residences from Supabase…</p>
+    </div>
+
+    <!-- Empty State -->
+    <div id="empty-state" class="hidden rounded-sm border border-stonewarm bg-white px-6 py-16 text-center mt-8">
+      <i data-lucide="home" class="mx-auto h-10 w-10 text-mutedtext/50"></i>
+      <h3 class="mt-4 font-serif text-2xl text-espresso">No residences match your criteria</h3>
+      <p class="mt-2 text-sm text-mutedtext">Try broadening your country, price range, or search keyword.</p>
+      <button
+        id="empty-reset-btn"
+        type="button"
+        class="mt-6 rounded-sm bg-espresso px-6 py-2.5 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-bronze"
+      >
+        Show All Residences
+      </button>
+    </div>
+
+    <!-- 3-Column Responsive Grid -->
+    <div id="properties-grid" class="mt-10 grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+      <!-- Cards rendered dynamically by JavaScript -->
+    </div>
+
+    <!-- Pagination / Load More -->
+    <div id="load-more-container" class="mt-14 text-center hidden">
+      <button
+        id="load-more-btn"
+        type="button"
+        class="rounded-sm border border-espresso bg-transparent px-8 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-espresso transition hover:bg-espresso hover:text-white"
+      >
+        Load More Residences
+      </button>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- GLOBAL DESTINATIONS / LOCATIONS SECTION                                -->
+  <!-- ====================================================================== -->
+  <section id="locations" class="border-y border-stonewarm bg-white py-16 sm:py-24">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.22em] text-bronze">Global Footprint</p>
+          <h2 class="mt-2 font-serif text-3xl text-espresso sm:text-4xl">Signature Destinations</h2>
+        </div>
+        <p class="max-w-md text-sm text-mutedtext">
+          Select a destination below to immediately filter our portfolio to residences in that market.
+        </p>
+      </div>
+
+      <div id="locations-grid" class="mt-10 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <!-- Populated dynamically from Locations data -->
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- ABOUT / ADVISORY SECTION                                               -->
+  <!-- ====================================================================== -->
+  <section id="advisory" class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+    <div class="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
+      <!-- Left Architectural Image -->
+      <div class="relative lg:col-span-6">
+        <div class="overflow-hidden rounded-sm border border-stonewarm bg-white p-2 shadow-sm">
+          <img
+            src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80"
+            alt="Architectural Interior"
+            class="h-[420px] w-full rounded-sm object-cover sm:h-[500px]"
+            onerror="this.src='https://placehold.co/1200x800/EAE6DF/1A1816?text=Private+Advisory'"
+          />
+        </div>
+        <div class="mt-4 flex items-center justify-between border-t border-stonewarm pt-4 text-xs text-mutedtext">
+          <span>Established International Network</span>
+          <span class="font-medium text-espresso">Zurich · Dubai · Istanbul</span>
+        </div>
+      </div>
+
+      <!-- Right Corporate Narrative -->
+      <div class="lg:col-span-6 lg:pl-6">
+        <p class="text-xs font-semibold uppercase tracking-[0.22em] text-bronze">Why Aurora Estates</p>
+        <h2 class="mt-3 font-serif text-3xl leading-snug text-espresso sm:text-4xl">
+          Discreet advisory built on verified data and architectural integrity.
+        </h2>
+        <p class="mt-5 text-base leading-relaxed text-mutedtext">
+          Whether acquiring a coastal sanctuary in Montenegro, a high-yield residence in Dubai, or a serene retreat in Turkey, our advisors combine local market intelligence with transparent, title-verified listings.
+        </p>
+
+        <div class="mt-8 space-y-6">
+          <div class="flex gap-4">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-stonewarm bg-white text-bronze">
+              <i data-lucide="globe" class="h-5 w-5"></i>
+            </div>
+            <div>
+              <h3 class="font-serif text-lg text-espresso">Global Brokerage</h3>
+              <p class="mt-1 text-sm leading-relaxed text-mutedtext">
+                Direct developer and private-owner mandates across high-growth European, Mediterranean, and Middle Eastern markets.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex gap-4">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-stonewarm bg-white text-bronze">
+              <i data-lucide="shield-check" class="h-5 w-5"></i>
+            </div>
+            <div>
+              <h3 class="font-serif text-lg text-espresso">Verified Listings</h3>
+              <p class="mt-1 text-sm leading-relaxed text-mutedtext">
+                Every property record, floor area measurement, and valuation is structured and cross-checked within our relational database.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex gap-4">
+            <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-sm border border-stonewarm bg-white text-bronze">
+              <i data-lucide="briefcase" class="h-5 w-5"></i>
+            </div>
+            <div>
+              <h3 class="font-serif text-lg text-espresso">Private Advisory</h3>
+              <p class="mt-1 text-sm leading-relaxed text-mutedtext">
+                Dedicated bilingual specialists assisting with due diligence, residency-by-investment pathways, and cross-border closing.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- CONTACT & PRIVATE INQUIRY SECTION                                      -->
+  <!-- ====================================================================== -->
+  <section id="contact" class="border-t border-stonewarm bg-espresso text-white">
+    <div class="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-24 lg:px-8">
+      <div class="grid grid-cols-1 gap-12 lg:grid-cols-12">
+        <!-- Office & Contact Info -->
+        <div class="lg:col-span-5">
+          <p class="text-xs font-semibold uppercase tracking-[0.22em] text-bronze">Private Desk</p>
+          <h2 class="mt-3 font-serif text-3xl text-white sm:text-4xl">Arrange a Confidential Consultation</h2>
+          <p class="mt-4 text-sm leading-relaxed text-white/70">
+            Speak directly with a regional director regarding off-market inventory, private viewings, or portfolio acquisition strategies.
+          </p>
+
+          <div class="mt-10 space-y-6 border-t border-white/10 pt-8 text-sm">
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-bronze">Global Headquarters</p>
+              <p class="mt-1 text-white/85">Bahnhofstrasse 42, 8001 Zurich, Switzerland</p>
+            </div>
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-bronze">Regional Offices</p>
+              <p class="mt-1 text-white/85">Dubai Marina · Istanbul Bosphorus · Tivat Porto Montenegro</p>
+            </div>
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-wider text-bronze">Direct Line & Email</p>
+              <p class="mt-1 text-white/85">+41 44 580 12 90 · advisory@auroraestates.com</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inquiry Form -->
+        <div class="lg:col-span-7">
+          <div class="rounded-sm border border-white/10 bg-charcoal p-6 sm:p-8">
+            <form id="contact-form" class="space-y-5">
+              <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div>
+                  <label class="mb-1.5 block text-xs font-medium uppercase tracking-wider text-white/70">Full Name</label>
+                  <input
+                    required
+                    type="text"
+                    placeholder="Alexander Reid"
+                    class="w-full rounded-sm border border-white/15 bg-espresso px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-bronze focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label class="mb-1.5 block text-xs font-medium uppercase tracking-wider text-white/70">Email Address</label>
+                  <input
+                    required
+                    type="email"
+                    placeholder="alexander@domain.com"
+                    class="w-full rounded-sm border border-white/15 bg-espresso px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-bronze focus:outline-none"
+                  />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                <div>
+                  <label class="mb-1.5 block text-xs font-medium uppercase tracking-wider text-white/70">Phone / WhatsApp</label>
+                  <input
+                    type="tel"
+                    placeholder="+62 812 3456 7890"
+                    class="w-full rounded-sm border border-white/15 bg-espresso px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-bronze focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label class="mb-1.5 block text-xs font-medium uppercase tracking-wider text-white/70">Primary Interest</label>
+                  <select class="w-full rounded-sm border border-white/15 bg-espresso px-3.5 py-2.5 text-sm text-white focus:border-bronze focus:outline-none">
+                    <option>Acquisition / Purchase</option>
+                    <option>Investment Portfolio</option>
+                    <option>Private Viewing</option>
+                    <option>List a Property</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="mb-1.5 block text-xs font-medium uppercase tracking-wider text-white/70">Message</label>
+                <textarea
+                  required
+                  rows="4"
+                  placeholder="Tell us about your preferred location, budget, or specific Property ID..."
+                  class="w-full rounded-sm border border-white/15 bg-espresso px-3.5 py-2.5 text-sm text-white placeholder:text-white/35 focus:border-bronze focus:outline-none"
+                ></textarea>
+              </div>
+              <button
+                type="submit"
+                class="w-full rounded-sm bg-bronze px-6 py-3.5 text-xs font-semibold uppercase tracking-[0.18em] text-white transition hover:bg-bronze-dark sm:w-auto"
+              >
+                Submit Inquiry
+              </button>
+            </form>
+            <div id="contact-success" class="mt-4 hidden rounded-sm border border-bronze/40 bg-bronze/10 p-4 text-sm text-white">
+              Thank you. Your inquiry has been received by our private advisory desk. A regional director will respond shortly.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====================================================================== -->
+  <!-- CORPORATE FOOTER                                                       -->
+  <!-- ====================================================================== -->
+  <footer class="border-t border-white/10 bg-[#141210] text-white/70">
+    <div class="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 gap-8 md:grid-cols-4">
+        <div>
+          <span class="font-serif text-xl tracking-[0.14em] text-white">AURORA</span>
+          <p class="mt-3 text-xs leading-relaxed text-white/55">
+            International luxury brokerage powered by live Supabase PostgreSQL architecture.
+          </p>
+        </div>
+        <div>
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-white">Portfolio</h4>
+          <ul class="mt-3 space-y-2 text-xs">
+            <li><a href="#properties" class="hover:text-bronze">All Residences</a></li>
+            <li><a href="#locations" class="hover:text-bronze">Destinations</a></li>
+            <li><a href="#advisory" class="hover:text-bronze">Advisory Services</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-white">Connect</h4>
+          <ul class="mt-3 space-y-2 text-xs">
+            <li><a href="#contact" class="hover:text-bronze">Schedule Viewing</a></li>
+            <li><button id="footer-supabase-btn" type="button" class="hover:text-bronze">Supabase Database Settings</button></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-white">Quarterly Market Letter</h4>
+          <form id="newsletter-form" class="mt-3 flex gap-2">
+            <input
+              required
+              type="email"
+              placeholder="Your email"
+              class="w-full rounded-sm border border-white/15 bg-espresso px-3 py-2 text-xs text-white placeholder:text-white/35 focus:border-bronze focus:outline-none"
+            />
+            <button type="submit" class="rounded-sm bg-bronze px-3.5 py-2 text-xs font-semibold text-white hover:bg-bronze-dark">
+              Join
+            </button>
+          </form>
+          <p id="newsletter-success" class="mt-2 hidden text-[11px] text-bronze">Subscribed to the quarterly report.</p>
+        </div>
+      </div>
+
+      <div class="mt-10 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-xs text-white/45 sm:flex-row">
+        <p>© 2026 Aurora Estates International. All rights reserved.</p>
+        <p>Built for Supabase PostgreSQL (Tables: "Properties" & "Locations")</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL 1: PROPERTY DETAIL & MORTGAGE CALCULATOR                         -->
+  <!-- ====================================================================== -->
+  <div id="property-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop" role="dialog" aria-modal="true">
+    <div class="relative flex max-h-[92vh] w-full max-w-5xl flex-col overflow-hidden rounded-sm bg-white shadow-2xl lg:flex-row">
+      <!-- Close Button -->
+      <button
+        id="close-property-modal"
+        type="button"
+        class="absolute right-3 top-3 z-20 flex h-9 w-9 items-center justify-center rounded-full bg-white/90 text-espresso shadow transition hover:bg-espresso hover:text-white"
+        aria-label="Close modal"
+      >
+        <i data-lucide="x" class="h-4 w-4"></i>
+      </button>
+
+      <!-- Left Image Column -->
+      <div class="relative h-64 w-full shrink-0 bg-espresso lg:h-auto lg:w-1/2">
+        <img
+          id="modal-prop-image"
+          src=""
+          alt="Property"
+          class="h-full w-full object-cover"
+        />
+        <div class="absolute bottom-4 left-4 rounded-sm bg-espresso/85 px-3 py-1.5 text-[11px] font-medium uppercase tracking-wider text-white backdrop-blur-sm">
+          Ref ID: <span id="modal-prop-id" class="tabular-nums"></span>
+        </div>
+      </div>
+
+      <!-- Right Details Column (Scrollable) -->
+      <div class="flex-1 overflow-y-auto p-6 sm:p-8">
+        <p id="modal-prop-location" class="text-xs font-semibold uppercase tracking-[0.2em] text-bronze"></p>
+        <h3 id="modal-prop-title" class="mt-2 font-serif text-2xl leading-snug text-espresso sm:text-3xl"></h3>
+
+        <div class="mt-5 flex flex-wrap items-baseline justify-between gap-4 border-y border-stonewarm py-4">
+          <div>
+            <span class="block text-[11px] uppercase tracking-wider text-mutedtext">Guide Price</span>
+            <span id="modal-prop-price" class="font-serif text-2xl font-medium text-espresso tabular-nums sm:text-3xl"></span>
+          </div>
+          <div class="text-right">
+            <span class="block text-[11px] uppercase tracking-wider text-mutedtext">Total Area</span>
+            <span id="modal-prop-area" class="text-lg font-medium text-espresso tabular-nums"></span>
+          </div>
+        </div>
+
+        <!-- Architectural Highlights -->
+        <div class="mt-5">
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-espresso">Architectural Highlights</h4>
+          <ul class="mt-2.5 grid grid-cols-2 gap-2 text-xs text-mutedtext">
+            <li class="flex items-center gap-2"><i data-lucide="check" class="h-3.5 w-3.5 text-bronze"></i> Title Verified</li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="h-3.5 w-3.5 text-bronze"></i> Private Concierge</li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="h-3.5 w-3.5 text-bronze"></i> Investment Ready</li>
+            <li class="flex items-center gap-2"><i data-lucide="check" class="h-3.5 w-3.5 text-bronze"></i> Direct Advisory</li>
+          </ul>
+        </div>
+
+        <!-- Quick Investment / Mortgage Calculator -->
+        <div class="mt-6 rounded-sm border border-stonewarm bg-alabaster p-4">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-semibold uppercase tracking-wider text-espresso">Estimated Payment Calculator</h4>
+            <span class="text-[11px] text-mutedtext">Est. 5.5% APR</span>
+          </div>
+          <div class="mt-3 grid grid-cols-2 gap-3">
+            <div>
+              <label for="calc-down" class="block text-[11px] text-mutedtext">Down Payment (%)</label>
+              <select id="calc-down" class="mt-1 w-full rounded-sm border border-stonewarm bg-white px-2.5 py-1.5 text-xs text-espresso">
+                <option value="20">20%</option>
+                <option value="30" selected>30%</option>
+                <option value="40">40%</option>
+                <option value="50">50%</option>
+              </select>
+            </div>
+            <div>
+              <label for="calc-term" class="block text-[11px] text-mutedtext">Loan Term (Years)</label>
+              <select id="calc-term" class="mt-1 w-full rounded-sm border border-stonewarm bg-white px-2.5 py-1.5 text-xs text-espresso">
+                <option value="15">15 Years</option>
+                <option value="20" selected>20 Years</option>
+                <option value="25">25 Years</option>
+                <option value="30">30 Years</option>
+              </select>
+            </div>
+          </div>
+          <div class="mt-3 flex items-baseline justify-between border-t border-stonewarm pt-3">
+            <span class="text-xs text-mutedtext">Est. Monthly Payment</span>
+            <span id="calc-result" class="font-serif text-lg font-medium text-espresso tabular-nums">$0 / mo</span>
+          </div>
+        </div>
+
+        <!-- Schedule Viewing Form -->
+        <form id="modal-inquiry-form" class="mt-6 space-y-3">
+          <h4 class="text-xs font-semibold uppercase tracking-wider text-espresso">Schedule a Private Viewing</h4>
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <input
+              required
+              type="text"
+              placeholder="Your Name"
+              class="w-full rounded-sm border border-stonewarm px-3 py-2 text-xs text-espresso focus:border-bronze focus:outline-none"
+            />
+            <input
+              required
+              type="email"
+              placeholder="Email Address"
+              class="w-full rounded-sm border border-stonewarm px-3 py-2 text-xs text-espresso focus:border-bronze focus:outline-none"
+            />
+          </div>
+          <button
+            type="submit"
+            class="w-full rounded-sm bg-espresso py-2.5 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-bronze"
+          >
+            Request Dossier & Viewing
+          </button>
+        </form>
+        <div id="modal-inquiry-success" class="mt-3 hidden rounded-sm border border-bronze/40 bg-bronze/10 p-3 text-xs text-espresso">
+          Viewing request registered. Our advisor for this region will contact you with the complete floor plan and dossier.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- MODAL 2: CONNECT SUPABASE SETTINGS                                     -->
+  <!-- ====================================================================== -->
+  <div id="supabase-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 modal-backdrop" role="dialog" aria-modal="true">
+    <div class="relative w-full max-w-lg rounded-sm bg-white p-6 shadow-2xl sm:p-8">
+      <button
+        id="close-supabase-modal"
+        type="button"
+        class="absolute right-4 top-4 text-mutedtext hover:text-espresso"
+        aria-label="Close Supabase settings"
+      >
+        <i data-lucide="x" class="h-5 w-5"></i>
+      </button>
+
+      <div class="flex items-center gap-3">
+        <div class="flex h-10 w-10 items-center justify-center rounded-sm bg-espresso text-bronze">
+          <i data-lucide="database" class="h-5 w-5"></i>
+        </div>
+        <div>
+          <h3 class="font-serif text-xl text-espresso">Connect Live Supabase</h3>
+          <p id="modal-db-status" class="text-xs text-mutedtext">Currently displaying curated demo data</p>
+        </div>
+      </div>
+
+      <p class="mt-4 text-xs leading-relaxed text-mutedtext">
+        Paste your Supabase <strong>Project URL</strong> and <strong>Anon Public Key</strong> to query your live
+        <code class="rounded bg-alabaster px-1 py-0.5 text-espresso">"Properties"</code> and
+        <code class="rounded bg-alabaster px-1 py-0.5 text-espresso">"Locations"</code> tables directly.
+        Credentials are saved only in your browser's <code class="rounded bg-alabaster px-1 py-0.5">localStorage</code>.
+      </p>
+
+      <form id="supabase-form" class="mt-5 space-y-4">
+        <div>
+          <label for="supabase-url-input" class="mb-1 block text-xs font-semibold uppercase tracking-wider text-espresso">
+            Supabase Project URL
+          </label>
+          <input
+            id="supabase-url-input"
+            type="url"
+            required
+            placeholder="https://your-project-id.supabase.co"
+            class="w-full rounded-sm border border-stonewarm bg-alabaster px-3 py-2.5 text-sm text-espresso focus:border-bronze focus:bg-white focus:outline-none"
+          />
+        </div>
+        <div>
+          <label for="supabase-key-input" class="mb-1 block text-xs font-semibold uppercase tracking-wider text-espresso">
+            Supabase Anon Key
+          </label>
+          <input
+            id="supabase-key-input"
+            type="password"
+            required
+            placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+            class="w-full rounded-sm border border-stonewarm bg-alabaster px-3 py-2.5 text-sm text-espresso focus:border-bronze focus:bg-white focus:outline-none"
+          />
+        </div>
+
+        <div id="supabase-feedback" class="hidden rounded-sm p-3 text-xs"></div>
+
+        <div class="flex flex-col gap-2 pt-2 sm:flex-row">
+          <button
+            type="submit"
+            class="flex-1 rounded-sm bg-espresso py-2.5 text-xs font-semibold uppercase tracking-wider text-white transition hover:bg-bronze"
+          >
+            Save & Connect
+          </button>
+          <button
+            id="supabase-disconnect-btn"
+            type="button"
+            class="rounded-sm border border-stonewarm px-4 py-2.5 text-xs font-semibold uppercase tracking-wider text-mutedtext transition hover:border-espresso hover:text-espresso"
+          >
+            Use Demo Data
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ====================================================================== -->
+  <!-- APPLICATION LOGIC                                                      -->
+  <!-- ====================================================================== -->
+  <script>
+    // Curated fallback demo dataset matching Supabase schema:
+    // "Properties": property_id, title, price_in_USD, apartment_total_area, image, location_id
+    // "Locations": location_id, city, country, full_location
+    const DEMO_PROPERTIES = [
+      {
+        property_id: 'AE-1001',
+        title: 'Panoramic Sea-View Penthouse with Private Terrace',
+        price_in_USD: 1450000,
+        apartment_total_area: 265,
+        image: 'https://images.unsplash.com/photo-1613490493576-7fde63acd811?auto=format&fit=crop&w=1000&q=80',
+        location_id: 1,
+        Locations: { city: 'Dubai', country: 'UAE', full_location: 'Dubai Marina, UAE' },
+      },
+      {
+        property_id: 'AE-1002',
+        title: 'Contemporary Bosphorus Waterfront Residence',
+        price_in_USD: 980000,
+        apartment_total_area: 195,
+        image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1000&q=80',
+        location_id: 2,
+        Locations: { city: 'Istanbul', country: 'Turkey', full_location: 'Besiktas, Istanbul, Turkey' },
+      },
+      {
+        property_id: 'AE-1003',
+        title: 'Adriatic Cliffside Villa with Infinity Pool',
+        price_in_USD: 1850000,
+        apartment_total_area: 340,
+        image: 'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1000&q=80',
+        location_id: 3,
+        Locations: { city: 'Tivat', country: 'Montenegro', full_location: 'Porto Montenegro, Tivat, Montenegro' },
+      },
+      {
+        property_id: 'AE-1004',
+        title: 'Minimalist Garden Residence Near Layan Beach',
+        price_in_USD: 495000,
+        apartment_total_area: 142,
+        image: 'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1000&q=80',
+        location_id: 4,
+        Locations: { city: 'Phuket', country: 'Thailand', full_location: 'Bang Tao, Phuket, Thailand' },
+      },
+      {
+        property_id: 'AE-1005',
+        title: 'Architectural Duplex in Alanya Hillside',
+        price_in_USD: 320000,
+        apartment_total_area: 138,
+        image: 'https://images.unsplash.com/photo-1600585154526-990dced4db0d?auto=format&fit=crop&w=1000&q=80',
+        location_id: 5,
+        Locations: { city: 'Alanya', country: 'Turkey', full_location: 'Kargicak, Alanya, Turkey' },
+      },
+      {
+        property_id: 'AE-1006',
+        title: 'Boutique Riverfront Apartment in Old Town',
+        price_in_USD: 615000,
+        apartment_total_area: 118,
+        image: 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1000&q=80',
+        location_id: 6,
+        Locations: { city: 'Prague', country: 'Czech Republic', full_location: 'Mala Strana, Prague, Czech Republic' },
+      },
+      {
+        property_id: 'AE-1007',
+        title: 'Sunlit Mediterranean Suite with Private Garden',
+        price_in_USD: 245000,
+        apartment_total_area: 94,
+        image: 'https://images.unsplash.com/photo-1600573472591-ee6b68d14c68?auto=format&fit=crop&w=1000&q=80',
+        location_id: 7,
+        Locations: { city: 'Kyrenia', country: 'Northern Cyprus', full_location: 'Esentepe, Kyrenia, Northern Cyprus' },
+      },
+      {
+        property_id: 'AE-1008',
+        title: 'Black Sea Promenade Sky Apartment',
+        price_in_USD: 185000,
+        apartment_total_area: 78,
+        image: 'https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?auto=format&fit=crop&w=1000&q=80',
+        location_id: 8,
+        Locations: { city: 'Batumi', country: 'Georgia', full_location: 'New Boulevard, Batumi, Georgia' },
+      },
+      {
+        property_id: 'AE-1009',
+        title: 'Nordic-Inspired Courtyard Loft Residence',
+        price_in_USD: 410000,
+        apartment_total_area: 112,
+        image: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1000&q=80',
+        location_id: 9,
+        Locations: { city: 'Vilnius', country: 'Lithuania', full_location: 'Uzupis, Vilnius, Lithuania' },
+      },
+      {
+        property_id: 'AE-1010',
+        title: 'Palm-View Sky Villa with Private Lift',
+        price_in_USD: 2350000,
+        apartment_total_area: 410,
+        image: 'https://images.unsplash.com/photo-1613977257363-707ba9348227?auto=format&fit=crop&w=1000&q=80',
+        location_id: 1,
+        Locations: { city: 'Dubai', country: 'UAE', full_location: 'Palm Jumeirah, Dubai, UAE' },
+      },
+      {
+        property_id: 'AE-1011',
+        title: 'Secluded Bay Residence with Yacht Mooring',
+        price_in_USD: 890000,
+        apartment_total_area: 175,
+        image: 'https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?auto=format&fit=crop&w=1000&q=80',
+        location_id: 3,
+        Locations: { city: 'Kotor', country: 'Montenegro', full_location: 'Dobrota, Kotor Bay, Montenegro' },
+      },
+      {
+        property_id: 'AE-1012',
+        title: 'Modernist Golf-Front Residence',
+        price_in_USD: 540000,
+        apartment_total_area: 164,
+        image: 'https://images.unsplash.com/photo-1600585152220-90363fe7e115?auto=format&fit=crop&w=1000&q=80',
+        location_id: 7,
+        Locations: { city: 'Kyrenia', country: 'Northern Cyprus', full_location: 'Korineum, Northern Cyprus' },
+      },
+    ];
+
+    const DESTINATION_IMAGES = {
+      UAE: 'https://images.unsplash.com/photo-1512453979798-5ea266f8880c?auto=format&fit=crop&w=800&q=75',
+      Turkey: 'https://images.unsplash.com/photo-1524231757912-21f4fe3a7200?auto=format&fit=crop&w=800&q=75',
+      Montenegro: 'https://images.unsplash.com/photo-1565008576549-57569a49371d?auto=format&fit=crop&w=800&q=75',
+      Thailand: 'https://images.unsplash.com/photo-1589394815804-964ed0be2eb5?auto=format&fit=crop&w=800&q=75',
+      Georgia: 'https://images.unsplash.com/photo-1565008447742-97f6f38c985c?auto=format&fit=crop&w=800&q=75',
+      'Northern Cyprus': 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=75',
+      'Czech Republic': 'https://images.unsplash.com/photo-1541849546-216549ae216d?auto=format&fit=crop&w=800&q=75',
+      Lithuania: 'https://images.unsplash.com/photo-1568625502763-2a5ebc6a9e72?auto=format&fit=crop&w=800&q=75',
+    };
+
+    // Global State
+    let allProperties = [];
+    let filteredProperties = [];
+    let visibleCount = 9;
+    let activePropertyPrice = 0;
+    let isLiveSupabase = false;
+
+    const STORAGE_KEY_URL = 'aurora_supabase_url';
+    const STORAGE_KEY_KEY = 'aurora_supabase_key';
+
+    // DOM References
+    const propertiesGrid = document.getElementById('properties-grid');
+    const locationsGrid = document.getElementById('locations-grid');
+    const loadingState = document.getElementById('loading-state');
+    const emptyState = document.getElementById('empty-state');
+    const loadMoreContainer = document.getElementById('load-more-container');
+    const resultsCount = document.getElementById('results-count');
+    const resetFiltersBtn = document.getElementById('reset-filters-btn');
+
+    const searchInput = document.getElementById('search-input');
+    const countryFilter = document.getElementById('country-filter');
+    const priceFilter = document.getElementById('price-filter');
+    const sortFilter = document.getElementById('sort-filter');
+
+    const formatUSD = (value) => {
+      const num = Number(value) || 0;
+      return new Intl.NumberFormat('en-US', {
+        style: 'currency',
+        currency: 'USD',
+        maximumFractionDigits: 0,
+      }).format(num);
+    };
+
+    const formatCompactUSD = (value) => {
+      const num = Number(value) || 0;
+      if (num >= 1_000_000_000) return `$${(num / 1_000_000_000).toFixed(1)}B`;
+      if (num >= 1_000_000) return `$${(num / 1_000_000).toFixed(1)}M`;
+      if (num >= 1_000) return `$${Math.round(num / 1_000)}K`;
+      return formatUSD(num);
+    };
+
+    const fallbackImg = (text) =>
+      `https://placehold.co/900x600/EAE6DF/1A1816?text=${encodeURIComponent(text || 'Aurora+Estates')}`;
+
+    const setDbStatusUI = (live, note) => {
+      isLiveSupabase = live;
+      const dot = document.getElementById('db-status-dot');
+      const label = document.getElementById('db-status-label');
+      const modalStatus = document.getElementById('modal-db-status');
+
+      if (live) {
+        dot.className = 'h-2 w-2 rounded-full bg-emerald-500';
+        label.textContent = 'Live Supabase';
+        modalStatus.textContent = note || 'Connected to live Supabase PostgreSQL';
+      } else {
+        dot.className = 'h-2 w-2 rounded-full bg-bronze';
+        label.textContent = 'Demo Data';
+        modalStatus.textContent = note || 'Currently displaying curated demo data';
+      }
+    };
+
+    // Normalize record structure from Supabase or Demo
+    const normalizeProperty = (item) => {
+      const loc = Array.isArray(item.Locations) ? item.Locations[0] : item.Locations || {};
+      return {
+        property_id: item.property_id ?? 'N/A',
+        title: item.title || 'Untitled Residence',
+        price_in_USD: Number(item.price_in_USD) || 0,
+        apartment_total_area: Number(item.apartment_total_area) || 0,
+        image: item.image && String(item.image).startsWith('http') ? item.image : fallbackImg(loc.city || 'Residence'),
+        location_id: item.location_id ?? null,
+        city: loc.city || 'International',
+        country: loc.country || 'Other',
+        full_location: loc.full_location || [loc.city, loc.country].filter(Boolean).join(', ') || 'International Market',
+      };
+    };
+
+    // Load data from Supabase or fallback to Demo
+    async function loadData(overrideUrl = null, overrideKey = null) {
+      const url = overrideUrl || localStorage.getItem(STORAGE_KEY_URL);
+      const key = overrideKey || localStorage.getItem(STORAGE_KEY_KEY);
+
+      propertiesGrid.innerHTML = '';
+      loadingState.classList.remove('hidden');
+      emptyState.classList.add('hidden');
+      loadMoreContainer.classList.add('hidden');
+
+      if (url && key && window.supabase) {
+        try {
+          const client = window.supabase.createClient(url, key);
+          const { data, error } = await client
+            .from('Properties')
+            .select('property_id, title, price_in_USD, apartment_total_area, image, location_id, Locations(city, country, full_location)');
+
+          if (error) throw error;
+          if (!data || data.length === 0) {
+            throw new Error('Connected successfully, but "Properties" returned 0 rows. Check RLS policies or data.');
+          }
+
+          allProperties = data.map(normalizeProperty);
+          setDbStatusUI(true, `Connected • ${allProperties.length} live records loaded`);
+          loadingState.classList.add('hidden');
+          populateCountryDropdown();
+          renderMetrics();
+          renderLocations();
+          applyFilters();
+          return { ok: true, count: allProperties.length };
+        } catch (err) {
+          console.error('Supabase fetch error:', err);
+          loadingState.classList.add('hidden');
+          allProperties = DEMO_PROPERTIES.map(normalizeProperty);
+          setDbStatusUI(false, `Fallback to demo (${err.message})`);
+          populateCountryDropdown();
+          renderMetrics();
+          renderLocations();
+          applyFilters();
+          return { ok: false, error: err.message };
+        }
+      } else {
+        await new Promise((r) => setTimeout(r, 150));
+        allProperties = DEMO_PROPERTIES.map(normalizeProperty);
+        setDbStatusUI(false);
+        loadingState.classList.add('hidden');
+        populateCountryDropdown();
+        renderMetrics();
+        renderLocations();
+        applyFilters();
+        return { ok: true, demo: true };
+      }
+    }
+
+    function populateCountryDropdown() {
+      const current = countryFilter.value;
+      const countries = [...new Set(allProperties.map((p) => p.country).filter(Boolean))].sort();
+      countryFilter.innerHTML = '<option value="ALL">All Countries</option>';
+      countries.forEach((c) => {
+        const opt = document.createElement('option');
+        opt.value = c;
+        opt.textContent = c;
+        countryFilter.appendChild(opt);
+      });
+      if (countries.includes(current)) countryFilter.value = current;
+    }
+
+    function renderMetrics() {
+      const totalListings = allProperties.length;
+      const uniqueCountries = new Set(allProperties.map((p) => p.country).filter(Boolean)).size;
+      const totalValue = allProperties.reduce((sum, p) => sum + p.price_in_USD, 0);
+      const avgPrice = totalListings > 0 ? totalValue / totalListings : 0;
+
+      document.getElementById('metric-listings').textContent = totalListings.toLocaleString();
+      document.getElementById('metric-countries').textContent = uniqueCountries.toLocaleString();
+      document.getElementById('metric-avg-price').textContent = formatCompactUSD(avgPrice);
+      document.getElementById('metric-total-value').textContent = formatCompactUSD(totalValue);
+    }
+
+    function renderLocations() {
+      const counts = {};
+      allProperties.forEach((p) => {
+        counts[p.country] = (counts[p.country] || 0) + 1;
+      });
+      const sorted = Object.entries(counts)
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 8);
+
+      locationsGrid.innerHTML = sorted
+        .map(([country, count]) => {
+          const img = DESTINATION_IMAGES[country] || fallbackImg(country);
+          return `
+            <button
+              type="button"
+              data-country="${country}"
+              class="location-card group relative h-52 overflow-hidden rounded-sm border border-stonewarm text-left"
+            >
+              <img
+                src="${img}"
+                alt="${country}"
+                class="property-image h-full w-full object-cover"
+                onerror="this.src='${fallbackImg(country)}'"
+              />
+              <div class="absolute inset-0 bg-gradient-to-t from-espresso/85 via-espresso/30 to-transparent"></div>
+              <div class="absolute bottom-4 left-4 right-4 flex items-end justify-between">
+                <div>
+                  <h3 class="font-serif text-xl text-white">${country}</h3>
+                  <p class="text-xs text-white/75 tabular-nums">${count} ${count === 1 ? 'Residence' : 'Residences'}</p>
+                </div>
+                <span class="flex h-8 w-8 items-center justify-center rounded-full border border-white/30 text-white transition group-hover:border-bronze group-hover:bg-bronze">
+                  <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
+                </span>
+              </div>
+            </button>
+          `;
+        })
+        .join('');
+
+      document.querySelectorAll('.location-card').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          countryFilter.value = btn.dataset.country;
+          visibleCount = 9;
+          applyFilters();
+          document.getElementById('properties').scrollIntoView({ behavior: 'smooth' });
+        });
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function applyFilters() {
+      const q = searchInput.value.trim().toLowerCase();
+      const country = countryFilter.value;
+      const priceRange = priceFilter.value;
+      const sort = sortFilter.value;
+
+      filteredProperties = allProperties.filter((p) => {
+        const matchesQ =
+          !q ||
+          p.title.toLowerCase().includes(q) ||
+          p.city.toLowerCase().includes(q) ||
+          p.country.toLowerCase().includes(q) ||
+          String(p.property_id).toLowerCase().includes(q);
+
+        const matchesCountry = country === 'ALL' || p.country === country;
+
+        let matchesPrice = true;
+        if (priceRange !== 'ALL') {
+          const [min, max] = priceRange.split('-').map(Number);
+          matchesPrice = p.price_in_USD >= min && p.price_in_USD <= max;
+        }
+
+        return matchesQ && matchesCountry && matchesPrice;
+      });
+
+      if (sort === 'price-asc') filteredProperties.sort((a, b) => a.price_in_USD - b.price_in_USD);
+      else if (sort === 'price-desc') filteredProperties.sort((a, b) => b.price_in_USD - a.price_in_USD);
+      else if (sort === 'area-desc') filteredProperties.sort((a, b) => b.apartment_total_area - a.apartment_total_area);
+
+      const hasActiveFilter = q !== '' || country !== 'ALL' || priceRange !== 'ALL' || sort !== 'featured';
+      resetFiltersBtn.classList.toggle('hidden', !hasActiveFilter);
+
+      renderProperties();
+    }
+
+    function renderProperties() {
+      const total = filteredProperties.length;
+      const slice = filteredProperties.slice(0, visibleCount);
+      resultsCount.textContent = `Showing ${slice.length} of ${total} residences`;
+
+      if (total === 0) {
+        propertiesGrid.innerHTML = '';
+        emptyState.classList.remove('hidden');
+        loadMoreContainer.classList.add('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      propertiesGrid.innerHTML = slice
+        .map(
+          (p) => `
+          <article
+            class="property-card group flex flex-col overflow-hidden rounded-sm border border-stonewarm bg-white transition hover:border-bronze/60 hover:shadow-lg cursor-pointer"
+            data-id="${p.property_id}"
+          >
+            <div class="relative aspect-[4/3] w-full overflow-hidden bg-stonewarm">
+              <img
+                src="${p.image}"
+                alt="${p.title}"
+                loading="lazy"
+                class="property-image h-full w-full object-cover"
+                onerror="this.src='${fallbackImg(p.city)}'"
+              />
+            </div>
+            <div class="flex flex-1 flex-col p-5">
+              <div class="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-bronze">
+                <span class="truncate">${p.city}, ${p.country}</span>
+                <span class="shrink-0 font-normal text-mutedtext tabular-nums">#${p.property_id}</span>
+              </div>
+              <h3 class="mt-2 font-serif text-lg leading-snug text-espresso line-clamp-2 group-hover:text-bronze transition-colors">
+                ${p.title}
+              </h3>
+              <div class="mt-auto pt-5">
+                <div class="flex items-baseline justify-between border-t border-stonewarm pt-4">
+                  <span class="font-serif text-xl font-medium text-espresso tabular-nums">${formatUSD(p.price_in_USD)}</span>
+                  <span class="flex items-center gap-1 text-xs text-mutedtext tabular-nums">
+                    <i data-lucide="maximize-2" class="h-3.5 w-3.5 text-bronze"></i>
+                    ${p.apartment_total_area ? `${p.apartment_total_area} m²` : 'N/A'}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  class="mt-4 w-full rounded-sm border border-stonewarm py-2.5 text-xs font-semibold uppercase tracking-[0.14em] text-espresso transition group-hover:border-espresso group-hover:bg-espresso group-hover:text-white"
+                >
+                  View Details
+                </button>
+              </div>
+            </div>
+          </article>
+        `
+        )
+        .join('');
+
+      document.querySelectorAll('.property-card').forEach((card) => {
+        card.addEventListener('click', () => {
+          const prop = allProperties.find((item) => String(item.property_id) === String(card.dataset.id));
+          if (prop) openPropertyModal(prop);
+        });
+      });
+
+      loadMoreContainer.classList.toggle('hidden', visibleCount >= total);
+      if (window.lucide) lucide.createIcons();
+    }
+
+    // Property Detail Modal
+    const propertyModal = document.getElementById('property-modal');
+    function openPropertyModal(prop) {
+      activePropertyPrice = prop.price_in_USD;
+      document.getElementById('modal-prop-image').src = prop.image;
+      document.getElementById('modal-prop-image').onerror = function () {
+        this.src = fallbackImg(prop.city);
+      };
+      document.getElementById('modal-prop-id').textContent = prop.property_id;
+      document.getElementById('modal-prop-location').textContent = prop.full_location;
+      document.getElementById('modal-prop-title').textContent = prop.title;
+      document.getElementById('modal-prop-price').textContent = formatUSD(prop.price_in_USD);
+      document.getElementById('modal-prop-area').textContent = prop.apartment_total_area
+        ? `${prop.apartment_total_area} m²`
+        : '—';
+      document.getElementById('modal-inquiry-success').classList.add('hidden');
+      document.getElementById('modal-inquiry-form').reset();
+
+      updateMortgageCalc();
+      propertyModal.classList.remove('hidden');
+      propertyModal.classList.add('flex');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closePropertyModal() {
+      propertyModal.classList.add('hidden');
+      propertyModal.classList.remove('flex');
+      document.body.style.overflow = '';
+    }
+
+    function updateMortgageCalc() {
+      const downPct = Number(document.getElementById('calc-down').value) / 100;
+      const years = Number(document.getElementById('calc-term').value);
+      const principal = activePropertyPrice * (1 - downPct);
+      const monthlyRate = 0.055 / 12;
+      const n = years * 12;
+      const monthly =
+        principal > 0 ? (principal * (monthlyRate * Math.pow(1 + monthlyRate, n))) / (Math.pow(1 + monthlyRate, n) - 1) : 0;
+      document.getElementById('calc-result').textContent = `${formatUSD(monthly)} / mo`;
+    }
+
+    // Supabase Settings Modal
+    const supabaseModal = document.getElementById('supabase-modal');
+    function openSupabaseModal() {
+      document.getElementById('supabase-url-input').value = localStorage.getItem(STORAGE_KEY_URL) || '';
+      document.getElementById('supabase-key-input').value = localStorage.getItem(STORAGE_KEY_KEY) || '';
+      document.getElementById('supabase-feedback').classList.add('hidden');
+      supabaseModal.classList.remove('hidden');
+      supabaseModal.classList.add('flex');
+    }
+    function closeSupabaseModal() {
+      supabaseModal.classList.add('hidden');
+      supabaseModal.classList.remove('flex');
+    }
+
+    // Event Listeners
+    document.getElementById('filter-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      visibleCount = 9;
+      applyFilters();
+    });
+    [countryFilter, priceFilter, sortFilter].forEach((el) =>
+      el.addEventListener('change', () => {
+        visibleCount = 9;
+        applyFilters();
+      })
+    );
+    searchInput.addEventListener('input', () => {
+      visibleCount = 9;
+      applyFilters();
+    });
+
+    const resetAllFilters = () => {
+      searchInput.value = '';
+      countryFilter.value = 'ALL';
+      priceFilter.value = 'ALL';
+      sortFilter.value = 'featured';
+      visibleCount = 9;
+      applyFilters();
+    };
+    resetFiltersBtn.addEventListener('click', resetAllFilters);
+    document.getElementById('empty-reset-btn').addEventListener('click', resetAllFilters);
+
+    document.getElementById('load-more-btn').addEventListener('click', () => {
+      visibleCount += 9;
+      renderProperties();
+    });
+
+    // Modal controls
+    document.getElementById('close-property-modal').addEventListener('click', closePropertyModal);
+    propertyModal.addEventListener('click', (e) => {
+      if (e.target === propertyModal) closePropertyModal();
+    });
+    document.getElementById('calc-down').addEventListener('change', updateMortgageCalc);
+    document.getElementById('calc-term').addEventListener('change', updateMortgageCalc);
+
+    document.getElementById('modal-inquiry-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      document.getElementById('modal-inquiry-success').classList.remove('hidden');
+      e.target.reset();
+    });
+
+    // Supabase modal controls
+    document.getElementById('open-supabase-btn').addEventListener('click', openSupabaseModal);
+    document.getElementById('footer-supabase-btn').addEventListener('click', openSupabaseModal);
+    document.getElementById('close-supabase-modal').addEventListener('click', closeSupabaseModal);
+    supabaseModal.addEventListener('click', (e) => {
+      if (e.target === supabaseModal) closeSupabaseModal();
+    });
+
+    document.getElementById('supabase-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const url = document.getElementById('supabase-url-input').value.trim();
+      const key = document.getElementById('supabase-key-input').value.trim();
+      const feedback = document.getElementById('supabase-feedback');
+
+      feedback.className = 'rounded-sm border border-stonewarm bg-alabaster p-3 text-xs text-espresso';
+      feedback.textContent = 'Connecting to Supabase…';
+      feedback.classList.remove('hidden');
+
+      const result = await loadData(url, key);
+      if (result.ok) {
+        localStorage.setItem(STORAGE_KEY_URL, url);
+        localStorage.setItem(STORAGE_KEY_KEY, key);
+        feedback.className = 'rounded-sm border border-emerald-300 bg-emerald-50 p-3 text-xs text-emerald-900';
+        feedback.textContent = `Connected! Loaded ${result.count} live records from "Properties" & "Locations".`;
+      } else {
+        feedback.className = 'rounded-sm border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900';
+        feedback.textContent = `Could not load live data: ${result.error}. Showing demo data instead.`;
+      }
+    });
+
+    document.getElementById('supabase-disconnect-btn').addEventListener('click', async () => {
+      localStorage.removeItem(STORAGE_KEY_URL);
+      localStorage.removeItem(STORAGE_KEY_KEY);
+      document.getElementById('supabase-url-input').value = '';
+      document.getElementById('supabase-key-input').value = '';
+      await loadData();
+      closeSupabaseModal();
+    });
+
+    // Contact & Newsletter Forms
+    document.getElementById('contact-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      document.getElementById('contact-success').classList.remove('hidden');
+      e.target.reset();
+    });
+    document.getElementById('newsletter-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      document.getElementById('newsletter-success').classList.remove('hidden');
+      e.target.reset();
+    });
+
+    // Mobile Menu
+    document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+      document.getElementById('mobile-menu').classList.toggle('hidden');
+    });
+    document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+      link.addEventListener('click', () => {
+        document.getElementById('mobile-menu').classList.add('hidden');
+      });
+    });
+
+    // Escape key closes modals
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closePropertyModal();
+        closeSupabaseModal();
+      }
+    });
+
+    // Initialize Application
+    window.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+      loadData();
+    });
+  </script>
+</body>
+</html>
